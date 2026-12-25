@@ -59,18 +59,22 @@ jobs:
           npx electron-builder --win --x64 --config electron-builder.release.json --publish never \
             "-c.nsisWeb.appPackageUrl=https://github.com/DiamondDust01/ercemapi/releases/download/v$VERSION"
 
-      - name: Listar arquivos gerados
+      # Tudo numa pasta só: o instalador pequeno e o pacote saem em release/ci/nsis-web,
+      # e a Release só pega os arquivos do primeiro nível.
+      - name: Juntar arquivos
         shell: bash
-        run: ls -la release/ci release/ci/nsis-web 2>/dev/null || true
+        run: |
+          mkdir -p release/upload
+          cp release/ci/ERCEMAPI-Setup-completo.exe release/upload/
+          cp release/ci/nsis-web/ERCEMAPI-Instalador.exe release/upload/
+          cp release/ci/nsis-web/*.nsis.7z release/upload/
+          ls -la release/upload
 
       - uses: actions/upload-artifact@v4
         with:
           name: windows
           if-no-files-found: error
-          path: |
-            release/ci/ERCEMAPI-Setup-completo.exe
-            release/ci/nsis-web/ERCEMAPI-Instalador.exe
-            release/ci/nsis-web/*.nsis.7z
+          path: release/upload/*
 
   android:
     name: Android (APK)
