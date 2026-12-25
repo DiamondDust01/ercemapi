@@ -1,0 +1,141 @@
+# Gera os instaladores do ERCEMAPI e publica uma Release no GitHub.
+#
+# - Ao enviar uma tag "v1.2.3" (igual à versão do package.json): gera e publica a Release.
+# - Pelo botão "Run workflow" na aba Actions: só gera os arquivos, para conferir (sem Release).
+#
+# Arquivos da Release (nomes fixos, para o link "latest" sempre funcionar):
+#   ERCEMAPI-Instalador.exe       instalador pequeno: ao abrir, baixa o app desta Release e instala
+#   ERCEMAPI-Setup-completo.exe   instalador completo, funciona sem internet
+#   *.nsis.7z                     pacote do app que o instalador pequeno baixa (não abrir à mão)
+#   ERCEMAPI-android.apk          app Android (chave de depuração)
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Windows (instaladores)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Conferir tag e versão
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "A tag $GITHUB_REF_NAME não bate com a versão v$VERSION do package.json." >&2
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      # O endereço do pacote vai pronto, com a versão: o electron-builder não troca
+      # ${version} dentro de appPackageUrl, e o instalador pequeno baixaria de um link quebrado.
+      - name: Gerar instaladores
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          npx electron-builder --win --x64 --config electron-builder.release.json --publish never \
+            "-c.nsisWeb.appPackageUrl=https://github.com/DiamondDust01/ercemapi/releases/download/v$VERSION"
+
+      - name: Listar arquivos gerados
+        shell: bash
+        run: ls -la release/ci release/ci/nsis-web 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          if-no-files-found: error
+          path: |
+            release/ci/ERCEMAPI-Setup-completo.exe
+            release/ci/nsis-web/ERCEMAPI-Instalador.exe
+            release/ci/nsis-web/*.nsis.7z
+
+  android:
+    name: Android (APK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+
+      - name: Gerar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../ERCEMAPI-android.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          if-no-files-found: error
+          path: ERCEMAPI-android.apk
+
+  release:
+    name: Publicar Release
+    needs: [windows, android]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: arquivos
+          merge-multiple: true
+
+      - name: Listar arquivos
+        run: ls -la arquivos
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: ERCEMAPI ${{ github.ref_name }}
+          files: arquivos/*
+          body: |
+            ## Como instalar
+
+            **Windows (o jeito mais fácil):** baixe o `ERCEMAPI-Instalador.exe`, abra e siga as telas. Ele baixa o resto sozinho (precisa de internet).
+
+            **Windows sem internet:** baixe o `ERCEMAPI-Setup-completo.exe`; ele já tem tudo dentro.
+
+            **Android:** baixe o `ERCEMAPI-android.apk` no celular, abra e autorize a instalação.
+
+            O arquivo `.nsis.7z` é o pacote que o instalador pequeno baixa; não precisa abrir.
+
+            Os instaladores não têm assinatura digital: o Windows e o Android podem mostrar um aviso de origem desconhecida. O APK usa chave de depuração (não é o da Play Store).
+
+            O histórico de mudanças está no `CHANGELOG.md`.

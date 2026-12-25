@@ -1,5 +1,14 @@
 FONTE DE ESTUDO: PLATAFORMAS, PACOTES E LIMITES DE DISTRIBUICAO
-Atualizada em 11/11/2026. Pacotes publicados: versao 1.8.0, de 11/11/2026.
+Atualizada em 25/12/2026. Pacotes publicados: versao 1.8.0, de 11/11/2026.
+
+25/12/2026: os instaladores passaram a ser gerados pelo GitHub Actions e
+publicados nas Releases do repositorio (ercemapi). Arquivos: ERCEMAPI-Instalador.exe
+(cerca de 600 KB; ao abrir, baixa o app da Release e instala; precisa de
+internet), ERCEMAPI-Setup-completo.exe (cerca de 120 MB; funciona sem internet) e
+ERCEMAPI-android.apk. Os links de "latest" sempre apontam para a versao mais nova.
+O APK gerado no GitHub usa outra chave de depuracao: quem instalou o APK da branch
+app-mobile precisa desinstala-lo antes. Os pacotes nas branches app-mobile e
+app-pc continuam como antes.
 
 11/11/2026, versao 1.8.0: tutorial guiado, configuracao rapida do palestrante,
 formato "Minicurso: Problemas A e B" e correcoes (SUBMIT no modo Desafios,
