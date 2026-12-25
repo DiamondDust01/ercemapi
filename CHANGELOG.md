@@ -22,6 +22,19 @@ a numeração das versões consistente entre o código e os próximos lançament
 
 ## Não lançado
 
+### Adicionado
+
+- 25/12/2026: **instaladores automáticos no GitHub.** O workflow
+  `.github/workflows/release.yml` gera, a cada tag `vX.Y.Z`, um instalador
+  pequeno para Windows (`ERCEMAPI-Instalador.exe`, cerca de 600 KB) que baixa o
+  app da Release e instala, um instalador completo que funciona sem internet
+  (`ERCEMAPI-Setup-completo.exe`) e o APK (`ERCEMAPI-android.apk`), e publica
+  tudo numa Release com nomes fixos, para o link "latest" sempre funcionar. A
+  configuração fica em `electron-builder.release.json`; o `electron-builder`
+  entrou nas dependências de desenvolvimento da `main`. O endereço do pacote é
+  montado com a versão na hora do build (o `electron-builder` não troca
+  `${version}` dentro de `appPackageUrl`).
+
 ## 1.8.0 - 2026-11-11
 
 ### Adicionado

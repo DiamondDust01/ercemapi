@@ -20,8 +20,37 @@ atualizações e os dados do Firebase continuem no mesmo lugar: pacote
 `obi-quest-v1` no Firestore, chaves `obi-quest-*` no armazenamento local,
 executável `OBI Quest.exe` e arquivos `OBI-Quest-*` dos instaladores.
 
-Documentação atualizada em 11/11/2026. Versão atual do código: **1.8.0**. A fonte da numeração é `package.json`; o
+Documentação atualizada em 25/12/2026. Versão atual do código: **1.8.0**. A fonte da numeração é `package.json`; o
 histórico de mudanças está em `CHANGELOG.md`.
+
+## Como instalar (o jeito mais fácil)
+
+Desde 25/12/2026 os instaladores ficam na página de
+[Releases](https://github.com/DiamondDust01/ercemapi/releases/latest), gerados
+automaticamente pelo GitHub Actions:
+
+- **Windows:** baixe o
+  [`ERCEMAPI-Instalador.exe`](https://github.com/DiamondDust01/ercemapi/releases/latest/download/ERCEMAPI-Instalador.exe)
+  (cerca de 600 KB), abra e siga as telas. Ele baixa o resto do app sozinho, então
+  precisa de internet durante a instalação.
+- **Windows sem internet:** baixe o
+  [`ERCEMAPI-Setup-completo.exe`](https://github.com/DiamondDust01/ercemapi/releases/latest/download/ERCEMAPI-Setup-completo.exe)
+  (cerca de 120 MB), que já tem tudo dentro.
+- **Android:** baixe o
+  [`ERCEMAPI-android.apk`](https://github.com/DiamondDust01/ercemapi/releases/latest/download/ERCEMAPI-android.apk)
+  no celular, abra e autorize a instalação.
+
+Os instaladores não têm assinatura digital; o Windows e o Android podem mostrar um
+aviso de origem desconhecida. O instalador do Windows coloca o app em
+`%LOCALAPPDATA%\Programs\OBI Quest`, a mesma pasta do Setup anterior; se o Setup
+antigo estiver instalado, desinstale-o antes para não ficar com duas entradas em
+"Aplicativos instalados". O APK gerado pelo GitHub usa outra chave de depuração:
+quem instalou um APK baixado da branch `app-mobile` precisa desinstalá-lo antes.
+
+Para publicar uma versão nova: atualize a versão (`package.json`, `package-lock.json`
+e `android/app/build.gradle`) e envie a tag `vX.Y.Z` correspondente. O workflow
+`.github/workflows/release.yml` gera os três arquivos e cria a Release. Pelo botão
+"Run workflow" da aba Actions ele só gera os arquivos, para conferir, sem publicar.
 
 ## O que o aplicativo oferece
 
